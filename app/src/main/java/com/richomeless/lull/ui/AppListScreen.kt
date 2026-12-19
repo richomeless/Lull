@@ -66,40 +66,14 @@ fun AppListScreen(
     var bulkConfirm by remember { mutableStateOf<Boolean?>(null) } // true = restrict
     val bulkDoneMessage = stringResource(R.string.bulk_done)
     // Filter+sort once per state change, not on every recomposition/read.
-    val visibleApps = remember(state.apps, state.searchQuery, state.showSystemApps, state.restrictedFirst) { visibleApps }
-    val runRestrictedCount = remember(state.apps) { runRestrictedCount }
-    val dataRestrictedCount = remember(state.apps) { dataRestrictedCount }
+    val visibleApps = remember(state.apps, state.searchQuery, state.showSystemApps, state.restrictedFirst) { state.visibleApps }
+    val runRestrictedCount = remember(state.apps) { state.runRestrictedCount }
+    val dataRestrictedCount = remember(state.apps) { state.dataRestrictedCount }
     val context = LocalContext.current
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Summary + search + filters stay pinned above the list.
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-            ),
-        ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    text = stringResource(R.string.tagline),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.stats_run_restricted, runRestrictedCount),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = stringResource(R.string.stats_data_restricted, dataRestrictedCount),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-        }
-
+        // Search + filters stay pinned (the abbreviated header);
+        // the summary card and bulk actions scroll away with the list.
         OutlinedTextField(
             value = state.searchQuery,
             onValueChange = viewModel::setSearchQuery,
@@ -152,26 +126,6 @@ fun AppListScreen(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Button(
-                onClick = { bulkConfirm = true },
-                enabled = state.bulkProgress == null && visibleApps.isNotEmpty(),
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(50),
-            ) { Text(stringResource(R.string.bulk_restrict_all)) }
-            OutlinedButton(
-                onClick = { bulkConfirm = false },
-                enabled = state.bulkProgress == null && visibleApps.isNotEmpty(),
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(50),
-            ) { Text(stringResource(R.string.bulk_allow_all)) }
-        }
-
         when {
             state.isLoading && state.apps.isEmpty() -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -195,6 +149,56 @@ fun AppListScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    item(key = "header", contentType = "header") {
+                        Column {
+                    // Summary + search + filters stay pinned above the list.
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 0.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ),
+                    ) {
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Text(
+                                text = stringResource(R.string.tagline),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(R.string.stats_run_restricted, runRestrictedCount),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = stringResource(R.string.stats_data_restricted, dataRestrictedCount),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = { bulkConfirm = true },
+                            enabled = state.bulkProgress == null && visibleApps.isNotEmpty(),
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(50),
+                        ) { Text(stringResource(R.string.bulk_restrict_all)) }
+                        OutlinedButton(
+                            onClick = { bulkConfirm = false },
+                            enabled = state.bulkProgress == null && visibleApps.isNotEmpty(),
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(50),
+                        ) { Text(stringResource(R.string.bulk_allow_all)) }
+                    }
+                        }
+                    }
                     items(visibleApps, key = { it.packageName }, contentType = { "app" }) { app ->
                         // Stable lambdas so unchanged rows can skip recomposition.
                         val onClick = remember(app.packageName) { { onAppClick(app) } }
