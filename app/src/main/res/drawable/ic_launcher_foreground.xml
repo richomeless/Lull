@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original Lull launcher foreground: a crescent resting over a calm wave. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Crescent, drawn as two overlapping circles with even-odd fill. -->
+    <path
+        android:fillColor="#F2E8C9"
+        android:fillType="evenOdd"
+        android:pathData="M30,44a22,22 0 1,0 44,0a22,22 0 1,0 -44,0zM42,36a18,18 0 1,0 36,0a18,18 0 1,0 -36,0z" />
+    <!-- Small star. -->
+    <path
+        android:fillColor="#F2E8C9"
+        android:pathData="M78,26l2.2,5.4l5.4,2.2l-5.4,2.2L78,41.2l-2.2,-5.4l-5.4,-2.2l5.4,-2.2z" />
+    <!-- Calm wave. -->
+    <path
+        android:pathData="M24,78c10,-7 20,-7 30,0c10,7 20,7 30,0"
+        android:strokeWidth="5"
+        android:strokeColor="#9FC5E8"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+</vector>
