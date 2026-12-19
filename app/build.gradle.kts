@@ -13,13 +13,32 @@ android {
         applicationId = "com.richomeless.lull"
         minSdk = 31
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
+    }
+
+    signingConfigs {
+        // Stable release signing: same key for every release so updates
+        // install over the previous version. The keystore itself is never
+        // committed; CI/local builds point at it via environment variables.
+        create("release") {
+            val keystorePath = System.getenv("LULL_KEYSTORE")
+            if (keystorePath != null) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("LULL_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("LULL_KEY_ALIAS") ?: "lull"
+                keyPassword = System.getenv("LULL_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Optimized build: a debuggable, unminified APK scrolls badly
+            // in Compose; R8 + resource shrinking is the real fix.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

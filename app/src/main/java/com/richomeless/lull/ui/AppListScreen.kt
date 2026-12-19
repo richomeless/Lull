@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -70,6 +71,16 @@ fun AppListScreen(
     val runRestrictedCount = remember(state.apps) { state.runRestrictedCount }
     val dataRestrictedCount = remember(state.apps) { state.dataRestrictedCount }
     val context = LocalContext.current
+
+    // Warm the icon cache in the background so rows entering the viewport
+    // during a scroll already have their icon and never wait on loading.
+    LaunchedEffect(visibleApps) {
+        withContext(Dispatchers.IO) {
+            visibleApps.take(120).forEach { app ->
+                AppIconCache.load(context.applicationContext, app.packageName)
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         // Search + filters stay pinned (the abbreviated header);
@@ -346,7 +357,7 @@ fun modeLabel(app: AppEntry): String = when {
  * entering the viewport is what made scrolling stutter. Icons now load on a
  * background dispatcher, are downscaled once, and are reused across rows.
  */
-private object AppIconCache {
+internal object AppIconCache {
     private val cache = LruCache<String, Bitmap>(256)
 
     fun get(packageName: String): Bitmap? = cache.get(packageName)
