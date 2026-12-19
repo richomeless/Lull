@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">هدّئ التطبيقات التي تواصل العمل — واستهلاك البيانات — في الخلفية.</string>
+
+    <!-- Shizuku status -->
+    <string name="shizuku_title">Shizuku</string>
+    <string name="status_not_installed_title">Shizuku غير مثبّت</string>
+    <string name="status_not_installed_body">يحتاج Lull إلى Shizuku لتغيير سياسات الخلفية دون روت. ثبّت Shizuku وشغّله ثم عد إلى هنا.</string>
+    <string name="status_not_running_title">Shizuku غير مشغّل</string>
+    <string name="status_not_running_body">Shizuku مثبّت لكن خدمته غير مشغّلة. افتح Shizuku وشغّله (عبر تصحيح الأخطاء اللاسلكي أو الروت) ثم أعد المحاولة.</string>
+    <string name="status_no_permission_title">يلزم منح الصلاحية</string>
+    <string name="status_no_permission_body">Shizuku مشغّل، لكن لم تُمنح صلاحية الوصول إلى Lull بعد.</string>
+    <string name="status_ready">Shizuku جاهز</string>
+    <string name="request_permission">طلب الصلاحية</string>
+    <string name="open_shizuku">فتح Shizuku</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="shizuku_open_failed">تعذّر فتح Shizuku. هل هو مثبّت؟</string>
+    <string name="permission_denied">رُفضت صلاحية Shizuku.</string>
+
+    <!-- App list -->
+    <string name="search_hint">البحث في التطبيقات</string>
+    <string name="show_system_apps">تطبيقات النظام</string>
+    <string name="sort_restricted_first">المقيّدة أولاً</string>
+    <string name="sort_alphabetical">أ–ي</string>
+    <string name="loading_apps">جارٍ قراءة سياسات التطبيقات…</string>
+    <string name="no_apps_found">لا توجد تطبيقات.</string>
+    <string name="stats_run_restricted">%1$d مقيّدة من التشغيل</string>
+    <string name="stats_data_restricted">%1$d مقيّدة من بيانات الخلفية</string>
+    <string name="run_in_background">التشغيل في الخلفية</string>
+    <string name="background_data">بيانات الخلفية</string>
+    <string name="refresh">تحديث</string>
+    <string name="settings">الإعدادات</string>
+    <string name="back">رجوع</string>
+
+    <!-- Background modes -->
+    <string name="background_mode">التشغيل في الخلفية</string>
+    <string name="mode_reduced">مقيّد</string>
+    <string name="mode_reduced_desc">يُمنع التطبيق من العمل بحرية في الخلفية (يُتجاهل RUN_ANY_IN_BACKGROUND ويُزال من قائمة إعفاء البطارية).</string>
+    <string name="mode_auto">تلقائي</string>
+    <string name="mode_auto_desc">يقرّر أندرويد بناءً على طريقة استخدامك للتطبيق. هذا هو الإعداد الافتراضي للنظام.</string>
+    <string name="mode_unrestricted">غير مقيّد</string>
+    <string name="mode_unrestricted_desc">التطبيق على قائمة إعفاء البطارية ويمكنه العمل في الخلفية دون قيود البطارية.</string>
+    <string name="mode_whitelisted_by_system">معفى من النظام</string>
+
+    <!-- Detail -->
+    <string name="package_label">الحزمة</string>
+    <string name="uid_label">UID</string>
+    <string name="system_app">تطبيق نظام</string>
+    <string name="user_app">تطبيق مستخدم</string>
+    <string name="shared_uid_warning">هذا الـUID مشترك مع تطبيقات أخرى. تغييرات بيانات الخلفية تسري على كل التطبيقات التي تشاركه.</string>
+    <string name="data_saver_exempt">معفى من موفّر البيانات (على قائمة البيانات غير المقيّدة). تبقى بيانات الخلفية متاحة حتى عند تفعيل موفّر البيانات.</string>
+    <string name="metered_note">تقييد بيانات الخلفية يؤثر على الشبكات المقاسة فقط (مثل بيانات الجوال)، لا على الواي فاي غير المقاس.</string>
+
+    <!-- Bulk actions -->
+    <string name="bulk_restrict_all">تقييد كل الظاهرة</string>
+    <string name="bulk_allow_all">السماح لكل الظاهرة</string>
+    <string name="bulk_confirm_title">التطبيق على %1$d تطبيق؟</string>
+    <string name="bulk_restrict_message">سيُضبط كل تطبيق ظاهر حالياً على التشغيل المقيّد وستُقيّد بياناته في الخلفية على الشبكات المقاسة.</string>
+    <string name="bulk_allow_message">سيُعاد كل تطبيق ظاهر حالياً إلى التشغيل التلقائي وسيُسمح ببياناته في الخلفية من جديد.</string>
+    <string name="bulk_progress">جارٍ التطبيق… %1$d من %2$d</string>
+    <string name="bulk_done">تم.</string>
+    <string name="bulk_failed">انتهى مع %1$d إخفاقات. أول خطأ: %2$s</string>
+    <string name="confirm">تطبيق</string>
+    <string name="cancel">إلغاء</string>
+
+    <!-- Errors -->
+    <string name="error_title">حدث خطأ ما</string>
+    <string name="ok">حسناً</string>
+    <string name="apply_failed">تعذّر تطبيق التغيير.\n%1$s</string>
+
+    <!-- Settings / about -->
+    <string name="settings_show_system_desc">إظهار تطبيقات النظام أيضاً. تغيير سياساتها قد يؤثر على سلوك النظام — كن حذراً.</string>
+    <string name="about">حول التطبيق</string>
+    <string name="about_body">يتيح لك Lull أن تقرّر، لكل تطبيق على حدة، ما إذا كان يمكنه العمل في الخلفية وما إذا كان يمكنه استخدام بيانات الخلفية على الشبكات المقاسة. يعمل عبر Shizuku دون روت، مستخدماً أوامر أندرويد نفسها الخاصة بصلاحيات التطبيقات وقائمة إعفاء البطارية وسياسة الشبكة.</string>
+    <string name="license">الترخيص</string>
+    <string name="license_body">Lull برمجية حرة مرخّصة بموجب رخصة جنو العمومية الإصدار 3.0 أو أحدث (GPL-3.0-or-later).</string>
+    <string name="inspiration">الإلهام</string>
+    <string name="inspiration_body">مستوحى وظيفياً من adil192/no_more_background. ‏Lull تنفيذ أصلي بأسلوب الغرفة النظيفة؛ لم يُنسخ أي كود أو أصول.</string>
+    <string name="version_label">الإصدار %1$s</string>
+</resources>
