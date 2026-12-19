@@ -3,6 +3,7 @@ package com.richomeless.lull.ui
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
+import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import com.richomeless.lull.R
 import com.richomeless.lull.data.AppEntry
 import com.richomeless.lull.data.BackgroundMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,6 +65,10 @@ fun AppListScreen(
 ) {
     var bulkConfirm by remember { mutableStateOf<Boolean?>(null) } // true = restrict
     val bulkDoneMessage = stringResource(R.string.bulk_done)
+    // Filter+sort once per state change, not on every recomposition/read.
+    val visibleApps = remember(state.apps, state.searchQuery, state.showSystemApps, state.restrictedFirst) { visibleApps }
+    val runRestrictedCount = remember(state.apps) { runRestrictedCount }
+    val dataRestrictedCount = remember(state.apps) { dataRestrictedCount }
     val context = LocalContext.current
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -82,11 +90,11 @@ fun AppListScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.stats_run_restricted, state.runRestrictedCount),
+                    text = stringResource(R.string.stats_run_restricted, runRestrictedCount),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = stringResource(R.string.stats_data_restricted, state.dataRestrictedCount),
+                    text = stringResource(R.string.stats_data_restricted, dataRestrictedCount),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
@@ -152,13 +160,13 @@ fun AppListScreen(
         ) {
             Button(
                 onClick = { bulkConfirm = true },
-                enabled = state.bulkProgress == null && state.visibleApps.isNotEmpty(),
+                enabled = state.bulkProgress == null && visibleApps.isNotEmpty(),
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(50),
             ) { Text(stringResource(R.string.bulk_restrict_all)) }
             OutlinedButton(
                 onClick = { bulkConfirm = false },
-                enabled = state.bulkProgress == null && state.visibleApps.isNotEmpty(),
+                enabled = state.bulkProgress == null && visibleApps.isNotEmpty(),
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(50),
             ) { Text(stringResource(R.string.bulk_allow_all)) }
@@ -174,7 +182,7 @@ fun AppListScreen(
                     }
                 }
             }
-            state.visibleApps.isEmpty() -> {
+            visibleApps.isEmpty() -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.no_apps_found))
                 }
@@ -187,14 +195,18 @@ fun AppListScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    items(state.visibleApps, key = { it.packageName }) { app ->
+                    items(visibleApps, key = { it.packageName }, contentType = { "app" }) { app ->
+                        // Stable lambdas so unchanged rows can skip recomposition.
+                        val onClick = remember(app.packageName) { { onAppClick(app) } }
+                        val onRunToggle = remember(app) { { enabled: Boolean -> viewModel.setRunInBackground(app, enabled) } }
+                        val onDataToggle = remember(app) { { allowed: Boolean -> viewModel.setBackgroundDataAllowed(app, allowed) } }
                         AppRow(
                             app = app,
                             busy = app.packageName in state.busyPackages ||
                                 state.bulkProgress != null,
-                            onClick = { onAppClick(app) },
-                            onRunToggle = { viewModel.setRunInBackground(app, it) },
-                            onDataToggle = { viewModel.setBackgroundDataAllowed(app, it) },
+                            onClick = onClick,
+                            onRunToggle = onRunToggle,
+                            onDataToggle = onDataToggle,
                         )
                     }
                 }
@@ -206,7 +218,7 @@ fun AppListScreen(
         AlertDialog(
             onDismissRequest = { bulkConfirm = null },
             title = {
-                Text(stringResource(R.string.bulk_confirm_title, state.visibleApps.size))
+                Text(stringResource(R.string.bulk_confirm_title, visibleApps.size))
             },
             text = {
                 Text(
@@ -324,16 +336,27 @@ fun modeLabel(app: AppEntry): String = when {
     else -> stringResource(R.string.mode_unrestricted)
 }
 
-@Composable
-fun AppIcon(packageName: String, label: String, size: Int = 44) {
-    val context = LocalContext.current
-    val bitmap = remember(packageName) {
-        runCatching {
+/**
+ * Process-wide icon cache. Loading an icon goes through PackageManager IPC
+ * and rasterizes a drawable; doing that on the main thread for every row
+ * entering the viewport is what made scrolling stutter. Icons now load on a
+ * background dispatcher, are downscaled once, and are reused across rows.
+ */
+private object AppIconCache {
+    private val cache = LruCache<String, Bitmap>(256)
+
+    fun get(packageName: String): Bitmap? = cache.get(packageName)
+
+    fun load(context: android.content.Context, packageName: String): Bitmap? {
+        cache.get(packageName)?.let { return it }
+        val bitmap = runCatching {
             val drawable = context.packageManager.getApplicationIcon(packageName)
-            if (drawable is BitmapDrawable && drawable.bitmap != null) {
+            val px = 96
+            if (drawable is BitmapDrawable && drawable.bitmap != null &&
+                drawable.bitmap.width <= px && drawable.bitmap.height <= px
+            ) {
                 drawable.bitmap
             } else {
-                val px = 128
                 val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(bmp)
                 drawable.setBounds(0, 0, px, px)
@@ -341,10 +364,27 @@ fun AppIcon(packageName: String, label: String, size: Int = 44) {
                 bmp
             }
         }.getOrNull()
+        if (bitmap != null) cache.put(packageName, bitmap)
+        return bitmap
+    }
+}
+
+@Composable
+fun AppIcon(packageName: String, label: String, size: Int = 44) {
+    val context = LocalContext.current
+    val bitmap by produceState<Bitmap?>(
+        initialValue = AppIconCache.get(packageName),
+        packageName,
+    ) {
+        if (value == null) {
+            value = withContext(Dispatchers.IO) {
+                AppIconCache.load(context.applicationContext, packageName)
+            }
+        }
     }
     if (bitmap != null) {
         Image(
-            bitmap = bitmap.asImageBitmap(),
+            bitmap = bitmap!!.asImageBitmap(),
             contentDescription = label,
             modifier = Modifier.size(size.dp),
         )
