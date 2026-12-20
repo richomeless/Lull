@@ -38,7 +38,12 @@ android {
             // in Compose; R8 + resource shrinking is the real fix.
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            // Only sign in-build when a keystore is configured; otherwise
+            // produce an unsigned APK that gets signed with the stable
+            // release key afterwards.
+            if (System.getenv("LULL_KEYSTORE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
